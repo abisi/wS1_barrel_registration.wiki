@@ -17,16 +17,18 @@ barrels than in the septa), so the atlas barrel map can be fitted onto them dire
 2. **Template.** The atlas (Allen CCF with Blue Brain barrel annotation) L4 barrels in the Blue Brain flatmap: 33
    named barrels (A1–E8 and the straddlers Alpha, Beta, Gamma, Delta) on a 10 µm flat grid.
 3. **L4 slab.** The L4/L5 boundary is detected per flat patch in the image; a thin slab at a fixed offset above it is
-   flattened into a 2D L4 image. Several offsets are fitted (−350 … +150 µm, every 50 µm) and the one with the highest
-   barrel contrast is kept.
+   flattened into a 2D L4 image. Package default: the offset with the best band-pass contrast and the one best matching
+   the barrel pattern are both fitted, and the fit with more matched barrels wins. AB / MH settings: offsets −350 …
+   +150 µm every 50 µm are fitted and the one with the highest barrel contrast is kept.
 4. **Tissue barrels.** Band-pass filter, local maxima, watershed → barrel centroids. Artefacts (and, with the lesion
    mask, lesions) are masked.
-5. **Search.** Every similarity (scale 0.6–1.5, rotation ±30°, shift ±800 µm in the wide search) of the synthetic
+5. **Search.** Every similarity (default scale 0.7–1.4, rotation ±20°, shift ±600 µm; wide search 0.6–1.5, ±30°,
+   ±800 µm, with local polishing) of the synthetic
    barrel pattern is correlated with the slab; the best placements are kept and polished.
 6. **Matching.** Coherent Point Drift (affine, then non-rigid) pulls atlas barrels onto tissue barrels; the Hungarian
    algorithm pairs them one-to-one; leave-one-out cleaning removes pairs that disagree with the rest. Among near-tied
    candidates, the one whose matches an affine map explains best wins.
-7. **Contrast refinement.** The placements are re-ranked by barrel contrast and the atlas landmarks moved to maximise
+7. **Contrast refinement** (opt-in, used for AB / MH). The placements are re-ranked by barrel contrast and the atlas landmarks moved to maximise
    it; kept only when it beats the matched fit by > 0.02.
 8. **Warp.** A thin-plate spline through the matched pairs (smoothing chosen by leave-one-out) carries the whole flat
    plane; outside the field it blends into a near-affine map.
@@ -78,4 +80,7 @@ contrast; a brain passes when that fit reaches 0.30 on at least one channel. The
   (whisker responses on the probe tracks).
 - Only the barrel field and its surroundings get corrected CCF positions.
 - Surface damage wider than ~0.8 mm is not bridged; columns there start lower.
-- One hemisphere per run in the AB / MH dataset (left, `--hemisphere 1`).
+- One hemisphere per run in the AB / MH dataset (left, `--hemisphere 1`): the full output volumes then contain that
+  hemisphere only.
+- Every fit also reads the other image channel (to score the fit on both); a brain without a downsampled ch1 file
+  currently fails.
