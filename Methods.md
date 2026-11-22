@@ -43,9 +43,9 @@ Each variant is the same fit with one setting changed (`scripts/run_variants.sh`
 
 | Variant | Switch | When it helps |
 |---|---|---|
-| `wide_ch0`, `wide_ch1` | `BARRELREG_CH=0/1`, `BARRELREG_SEARCH=wide` | always (first pass). ch1 often shows the barrels more clearly than the autofluorescence ch0. |
+| `wide_ch<c>` | `BARRELREG_CH=<c>`, `BARRELREG_SEARCH=wide` | always (first pass), one per image channel. In the AB / MH brains ch1 often shows the barrels more clearly than the autofluorescence ch0. |
 | `*_lesion` | `BARRELREG_LESION=1` | large lesions (probe tracks, damage) in the field: lesions and their rims are masked in the slab, so search and matching use only the surrounding barrels |
-| `sharp1_*`, `sharp2_*` | `BARRELREG_SHARPEN=1,60` / `2,60` | blurred L4 image: unsharp mask (Gaussian σ 60 µm, amount 1 or 2) on both channels before anything else |
+| `sharp1_*`, `sharp2_*` | `BARRELREG_SHARPEN=1,60` / `2,60` | blurred L4 image: unsharp mask (Gaussian σ 60 µm, amount 1 or 2) on every channel before anything else |
 | `seeded_*` | `BARRELREG_SEEDS=seeds.json` | the search cannot find the field (rotated beyond ±30°, hidden by damage or puncta, fits disagree by whole rows) |
 
 Shared settings: `BARRELREG_PICK=contrast` (slab depth by contrast), `BARRELREG_OFFSETS_RANGE=-400,150`,
@@ -65,14 +65,17 @@ The seed images on the review page are the flat L4 slabs of a previous debug run
 
 ### Sharpening
 
-`I' = max(0, I + a · (I − G_σ * I))` with σ = 60 µm (about a quarter barrel) and a = 1 or 2, applied to both image channels
+`I' = max(0, I + a · (I − G_σ * I))` with σ = 60 µm (about a quarter barrel) and a = 1 or 2, applied to every image channel
 before slab extraction. It boosts barrel-scale edges without changing the coarse intensity. On MH015 (blurred) it
 raised matched barrels from 24 to 29 and lowered the leave-one-out error from 36–42 to 31–34 µm.
 
 ### Choosing among variants
 
-`scripts/build_final.py --score contrast_both` picks automatically: the variant with the highest mean ch0 / ch1
-contrast; a brain passes when that fit reaches 0.30 on at least one channel. The review then overrides this per brain.
+The final choice is made by eye on the review page: the fits are compared on the slab images (overlay, flicker,
+other channels and depths), with the row / arc order, the straddlers, the agreement between fits and the probe barrel
+weighing more than any single metric. `scripts/build_final.py --score contrast_both` gives a provisional ordering (the
+variant with the highest contrast averaged over the channels; a brain passes when it reaches 0.30 on at least one
+channel).
 
 ## Limits
 
@@ -82,5 +85,5 @@ contrast; a brain passes when that fit reaches 0.30 on at least one channel. The
 - Surface damage wider than ~0.8 mm is not bridged; columns there start lower.
 - One hemisphere per run in the AB / MH dataset (left, `--hemisphere 1`): the full output volumes then contain that
   hemisphere only.
-- Every fit also reads the other image channel (to score the fit on both); a brain without a downsampled ch1 file
-  currently fails.
+- Every fit is scored on every available image channel; a brain with a single channel is fitted and scored on that
+  one. The review page's backgrounds and seed images are built for ch0 and ch1.

@@ -8,7 +8,8 @@
 | fits disagree on the probe barrel by whole rows / arcs; outlines regular but shifted | naming slip of the search (the grid snaps onto the wrong blobs) | flicker the fits on the slab image; seeded fit |
 | outlines loose, barrels soft in the slab image | blurred L4 | sharpened variants (`sharpen` set), then seed on the sharpened images if still off |
 | a hole in the field, outlines pulled into it | lesion | `lesion` set (`*_lesion`) |
-| barrels clearer in one channel | autofluorescence vs other channel | compare `ch0` / `ch1` rows; the page's "ch1 band" background |
+| barrels clearer in one channel | autofluorescence vs other channel | compare the `_ch<c>` fits; the page's per-channel backgrounds |
+| `image channel N not available` | the brain has no downsampled file for that channel | nothing to do: `run_variants.sh` skips it; with plain `run`, set `BARRELREG_CH` to a channel it has |
 | L4 slab shows L2/3 texture (fine, not barrel-sized) | slab too shallow | check `l4_offset_um` and `depth_fits`; the `L4spec` seed image helps to see L4 alone |
 | `surface_bridged_frac` > 0.1 | notched / torn surface | check the coronal figure; columns under wide damage start lower |
 | seeded fit drifts off some clicks | matching pulled those barrels to other blobs | check with `click_agreement.py`; more seeds near the drifted ones |

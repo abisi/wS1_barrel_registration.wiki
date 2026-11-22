@@ -93,13 +93,18 @@ note") and is not carried over to the new decision unless "Keep it" is clicked.
 
 "Request sharpened refit" and "Seed this brain →" (when seed images exist) start the refit routes.
 
-**How to judge a fit.** In order of weight:
+**How to judge a fit.** The decision is qualitative, by eye; in order of weight:
 1. The outlines sit on the bright barrels of the slab image, including at the edge of the field.
 2. Rows are in order (A dorsal … E ventral, arcs 1… posterior to anterior) and the straddlers (Alpha–Delta) are behind
    arc 1. A fit shifted by one row can still have good numbers.
 3. Several fits that differ in settings agree (same probe barrel).
-4. The metrics: more matched barrels, contrast ≥ 0.3 (good fits ≥ 0.6), low LOO.
+4. The metrics, as a guide only: more matched barrels, contrast ≥ 0.3 (good fits ≥ 0.6), low LOO.
 5. For seeded brains, the fit follows your clicks (`click_agreement.py`).
+
+A seeded brain after its refits: the first-pass fit (A, cyan) against a seeded, ×2-sharpened fit (B, orange); the
+seeded and sharpened refits are tagged and marked `new` until a decision is made.
+
+![Compare tab, seeded brain](images/09_compare_seeded_MH038cmdii.png)
 
 ![Dark theme](images/08_compare_dark_AB077.png)
 

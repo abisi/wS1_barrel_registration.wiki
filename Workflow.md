@@ -6,8 +6,8 @@ from the repository folder with the package's Python (`.venv/bin/python`, writte
 ```
  0 inputs        brainreg per brain + registration_params.csv
  1 setup         convert-flatmap, build-template              (once)
- 2 first pass    wide ch0 / ch1 for every brain, lesion variants where needed, automatic selection
- 3 review        review page: decide per brain  use_local (pick a fit) / use_global / redo
+ 2 first pass    wide search on every image channel, lesion variants where needed, provisional selection
+ 3 review        review page: decide per brain by eye  use_local (pick a fit) / use_global / redo
  4 refits        brains marked redo or global-but-fixable: sharpened fits, then seeded fits
  5 review again  pick among the new fits (repeat 3-5 until every brain has a decision)
  6 export        final project folder + each mouse's Anatomy folders
@@ -22,7 +22,7 @@ lies outside the search range or is hidden by damage, and about 20 brains stayed
 
 ## 0. Inputs
 
-Per brain, a brainreg output folder (registered atlas, hemispheres, deformation fields, downsampled ch0 / ch1). The
+Per brain, a brainreg output folder (registered atlas, hemispheres, deformation fields, the downsampled image channels: ch0 and any others, e.g. ch1). The
 list of brains is `registration_params.csv`: one row per brain, column `brain` plus whatever `dir_pattern` in the
 config needs. A `reg_dir` column with the full path is the simplest (`run_variants.sh` then points `dir_pattern` at it).
 
@@ -49,24 +49,26 @@ The template does not depend on the brains: an existing `template.npz` can be co
 
 ```bash
 ALL=$(tail -n +2 BASE/registration_params.csv | cut -d, -f1 | xargs)
-JOBS=12 THREADS=2 scripts/run_variants.sh wide BASE RUN/variants $ALL          # wide_ch0, wide_ch1
-python scripts/lesion_fraction.py RUN/variants/wide_ch0 RUN/variants/wide_ch1 --csv RUN/lesion_fraction.csv
-scripts/run_variants.sh lesion BASE RUN/variants <brains it lists>              # wide_ch0_lesion, wide_ch1_lesion
+JOBS=12 THREADS=2 scripts/run_variants.sh wide BASE RUN/variants $ALL          # wide_ch<c> for every channel c
+python scripts/lesion_fraction.py RUN/variants/wide_ch* --csv RUN/lesion_fraction.csv
+scripts/run_variants.sh lesion BASE RUN/variants <brains it lists>              # wide_ch<c>_lesion
 python scripts/build_final.py --out RUN --score contrast_both \
     --runs wide_ch0=RUN/variants/wide_ch0 wide_ch1=RUN/variants/wide_ch1 \
            wide_ch0_lesion=RUN/variants/wide_ch0_lesion wide_ch1_lesion=RUN/variants/wide_ch1_lesion
 python -m barrelreg -c RUN/config.toml summarize                               # summary.csv, contact sheet
 ```
 
-- `wide`: the widened search (rotation ±30°, scale 0.6–1.5, shift ±800 µm), fitted once on each image channel
-  (ch0 = autofluorescence, ch1 = the other channel, often clearer barrels).
+- `wide`: the widened search (rotation ±30°, scale 0.6–1.5, shift ±800 µm), fitted once on every image channel
+  the brain has (ch0 = autofluorescence; in the AB / MH brains ch1 often shows clearer barrels). `run_variants.sh`
+  finds the channels in each brainreg folder; a brain is fitted only on the channels it has (`CHANNELS="0 1"`
+  restricts them). Each fit is also scored on every other channel (`contrast_after_ch<c>`).
 - `lesion`: the same with large lesions (and their rims) masked, for brains where the mask removes ≥ 3 % of the
   barrel field (`lesion_fraction.py`).
 - All variants share the settings in `run_variants.sh`: L4 slab fitted every 50 µm from −350 to +150 µm around the
   L4 bottom, the depth with the best barrel contrast kept, contrast refinement after the matched fit, debug dumps on
   (needed by the review page).
-- `build_final.py` makes an **automatic** choice per brain (highest mean ch0/ch1 contrast). It is a starting point;
-  the review decides.
+- `build_final.py` makes a **provisional** choice per brain (highest contrast averaged over the channels). It only
+  orders the fits; the decision is made by eye in the review.
 - Time and memory: about 9 minutes per hemisphere per variant; 15–30 GB RAM per running brain. Choose `JOBS`
   accordingly (on a 500 GB machine, about 12 brains at once).
 
@@ -78,7 +80,10 @@ python scripts/review_server.py PAGE            # then open http://localhost:800
 ```
 
 On a remote machine run both there and forward the port: `ssh -L 8000:localhost:8000 <server>`.
-See [Review page](Review-page) for how to use it. For each brain:
+See [Review page](Review-page) for how to use it. Picking is qualitative: compare the fits on the slab images
+(flicker, other channels, other depths) and check that rows, arcs and straddlers sit on the tissue barrels and that
+the fits agree on the probe barrel. The metrics help to rank and to spot failures; no single metric decides. For each
+brain:
 
 - **Use A**: one fit is right (barrels sit on the bright L4 barrels, rows in order, the probe lands where expected).
 - **Global is better**: no fit beats the global registration.
@@ -91,10 +96,10 @@ Decisions are saved as `PAGE/db/picks/<brain>.json`.
 Two fallbacks, in this order.
 
 **Sharpened fits** — for blurred L4 images (barrels visible but soft, fit loose). An unsharp mask (σ 60 µm,
-amount 1 and 2) is applied to both channels before everything else:
+amount 1 and 2) is applied to every channel before everything else:
 
 ```bash
-scripts/run_variants.sh sharpen BASE REDO/variants MH015 MH036       # sharp1_ch0, sharp1_ch1, sharp2_ch0, sharp2_ch1
+scripts/run_variants.sh sharpen BASE REDO/variants MH015 MH036       # sharp1_ch<c>, sharp2_ch<c>
 ```
 
 On MH015 this gave 29 vs 24 matched barrels and a lower leave-one-out error, and the fit was judged better by eye.
@@ -115,7 +120,9 @@ the similarity transform through your clicks, and matching and warping run as us
    python scripts/db_to_files.py PAGE/db --seeds-json REDO/seeds_batch3.json --seed-brains AB136 AB140
    scripts/run_variants.sh seeded BASE REDO/variants --seeds REDO/seeds_batch3.json AB136 AB140
    ```
-   Seven variants per brain: ch0 / ch1, with and without lesion mask, and sharpened ×1 / ×2.
+   Four variants per channel: plain, lesion mask, sharpened ×1, sharpened ×2 (`seeded_ch<c>`, `seeded_ch<c>_lesion`,
+   `seeded_sharp1_ch<c>`, `seeded_sharp2_ch<c>`). The AB / MH seeded runs (before 2026-11-22) had seven: ch0 / ch1 ×
+   plain / lesion, sharp1 ch0, sharp2 ch0 / ch1.
 4. Check how well each fit follows your clicks (clicks are ground truth):
    ```bash
    python scripts/click_agreement.py --seeds REDO/seeds_batch3.json --variants RUN/variants REDO/variants
