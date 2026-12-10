@@ -38,8 +38,9 @@ barrels than in the septa), so the atlas barrel map can be fitted onto them dire
 
 ## Variants
 
-Each variant is the same fit with one setting changed (`scripts/run_variants.sh`, environment switches of
-`barrelreg`):
+Each candidate is the same fit with one setting changed (set per candidate by the pipeline from `config.toml`, as
+environment switches of `barrelreg run`). Names below are those of the AB / MH run; the pipeline names them `ch<c>`,
+`ch<c>_sharp<a>`, `seeded_…`, `…_lesion`:
 
 | Variant | Switch | When it helps |
 |---|---|---|
@@ -73,9 +74,8 @@ raised matched barrels from 24 to 29 and lowered the leave-one-out error from 36
 
 The final choice is made by eye on the review page: the fits are compared on the slab images (overlay, flicker,
 other channels and depths), with the row / arc order, the straddlers, the agreement between fits and the probe barrel
-weighing more than any single metric. `scripts/build_final.py --score contrast_both` gives a provisional ordering (the
-variant with the highest contrast averaged over the channels; a brain passes when it reaches 0.30 on at least one
-channel).
+weighing more than any single metric. Before review the pipeline takes the passing candidate with the highest
+contrast averaged over the channels (`contrast_both`; a fit passes at 0.30).
 
 ## Limits
 

@@ -1,6 +1,6 @@
 # Metrics
 
-Every fit writes `results/h<hemi>/metrics.json`; `summarize` collects them into `summary.csv` (one row per
+Every fit writes `h<hemi>/metrics.json`; `summarize` collects them into `summary.csv` (one row per
 hemisphere). The review page shows five of them per fit. **Picking is qualitative**: no single number proves a fit
 right (a fit shifted by a whole row can score well), so the decision is made by eye on the images
 ([Review page](Review-page#compare-tab)). The metrics order the fits, flag failures (contrast < 0.30) and show
@@ -21,8 +21,8 @@ Colours: best value per column in green, contrast below 0.30 in red.
 
 ## Click agreement (seeded brains)
 
-Clicked barrel centres are taken as ground truth. `scripts/click_agreement.py` scores every fit and the global
-registration against them:
+Clicked barrel centres are taken as ground truth. The fits of the AB / MH seeded brains were scored against them
+(script removed; a seeded fit records its own `seed_residual_um`):
 
 | Score | Meaning |
 |---|---|
@@ -40,7 +40,7 @@ fits had none inside and were 400–1200 µm off (whole rows or arcs shifted), a
 |---|---|
 | `n_atlas`, `n_blobs`, `n_matched` | atlas barrels (33), tissue barrels detected in the slab, matched pairs |
 | `contrast_initial`, `contrast_after` | barrel contrast under the global / the fitted barrels (see above) |
-| `channels`, `contrast_after_ch<c>`, `contrast_both` | the image channels the brain has; the fitted barrels scored on each of them (same depth and mask); their mean (the provisional ordering of `build_final.py`) |
+| `channels`, `contrast_after_ch<c>`, `contrast_both` | the image channels the brain has; the fitted barrels scored on each of them (same depth and mask); their mean (the automatic choice before review) |
 | `err_initial_um` | median distance matched atlas barrel → tissue barrel before the warp (global placement) |
 | `err_tps_loo_um` | leave-one-out error of the warp (see above) |
 | `affine_residual_um` | residual of the best affine map through the matches; large = strongly non-affine (or wrong) naming |
