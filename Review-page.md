@@ -3,7 +3,7 @@
 One web page for every brain: compare all fits of a brain on one canvas, decide which to use, and click seeds for
 brains that need a seeded fit.
 
-![Compare tab](images/01_compare_AB140.png)
+![Compare tab](images/10_compare_MH030.png)
 
 ## Opening the page
 
@@ -52,7 +52,7 @@ the global registration and under each fit; "The fits disagree" when they differ
 
 ## Compare tab
 
-![Fits table](images/02_fits_table.png)
+![Fits table](images/11_fits_table_MH030.png)
 
 **Canvas.** Fit A in cyan (solid), fit B in orange (dashed), the global registration in white (dashed, "global"
 checkbox), barrel names ("names"). Probe tracks are rings at their L4 crossing (red = wS1 target).
@@ -92,16 +92,12 @@ note") and is not carried over to the new decision unless "Keep it" is clicked.
 4. The metrics, as a guide only: more matched barrels, contrast ≥ 0.3 (good fits ≥ 0.6), low LOO.
 5. For seeded brains, the fit follows your clicks (`click_agreement.py`).
 
-A seeded brain after its refits: the first-pass fit (A, cyan) against a seeded, ×2-sharpened fit (B, orange); the
-seeded and sharpened refits are tagged and marked `new` until a decision is made.
-
-![Compare tab, seeded brain](images/09_compare_seeded_MH038cmdii.png)
-
-![Dark theme](images/08_compare_dark_AB077.png)
+A seeded brain after its refit (top image): the four automatic fits and the four seeded ones (tagged `seeded`; the
+small number after Match is the gain over the best automatic fit), here fit A `ch0` against fit B `seeded·ch0`.
 
 ## Seed tab
 
-![Seed tab](images/04_seed_MH038cmdii.png)
+![Seed tab](images/12_seed_MH030.png)
 
 **Image controls** (the image is on the template flat grid, so a click is a flat-grid position):
 
